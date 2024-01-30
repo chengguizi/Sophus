@@ -9,6 +9,8 @@
 #include <random>
 #include <type_traits>
 
+#include <stdexcept>
+
 #include <Eigen/Core>
 
 #undef SOPHUS_COMPILE_TIME_FMT
@@ -124,7 +126,7 @@ void ensureFailed(char const* function, char const* file, int line,
         "file '%s', line %d.\n",                                              \
         function, file, line);                                                \
     SOPHUS_FMT_PRINT(description, ##__VA_ARGS__);                             \
-    std::abort();                                                             \
+    throw std::runtime_error("Sophus default Ensure");                         \
   } while (false)
 
 #ifdef __CUDACC__

@@ -244,7 +244,16 @@ class SO3Base {
   /// Returns group inverse.
   ///
   SOPHUS_FUNC SO3<Scalar> inverse() const {
-    return SO3<Scalar>(unit_quaternion().conjugate());
+
+    SO3<Scalar> ret;
+    try{
+      ret = SO3<Scalar>(unit_quaternion().conjugate());
+      
+    }catch(const std::exception& e){
+      throw std::runtime_error("SO3 inverse() runtime error");
+    }
+
+    return ret;
   }
 
   /// Logarithmic map
@@ -364,8 +373,19 @@ class SO3Base {
     /// NOTE: We cannot use Eigen's Quaternion multiplication because it always
     /// returns a Quaternion of the same Scalar as this object, so it is not
     /// able to multiple Jets and doubles correctly.
-    return SO3Product<OtherDerived>(
-        QuaternionProduct<QuaternionProductType>(a, b));
+
+    SO3Product<OtherDerived> ret;
+    QuaternionProductType q;
+    try{
+      q = QuaternionProduct<QuaternionProductType>(a, b);
+      ret =  SO3Product<OtherDerived>(q);
+    }catch(const std::exception& e){
+      throw std::runtime_error("SO3 multiplication runtime error, try normalise");
+      q.normalize();
+      ret =  SO3Product<OtherDerived>(q);
+    }
+
+    return ret;
   }
 
   /// Group action on 3-points.
@@ -446,7 +466,12 @@ class SO3Base {
   ///
   SOPHUS_FUNC void setQuaternion(Eigen::Quaternion<Scalar> const& quaternion) {
     unit_quaternion_nonconst() = quaternion;
-    normalize();
+
+    try{
+      normalize();
+    }catch(const std::exception& e){
+      throw std::runtime_error("setQuaternion runtime error");
+    }
   }
 
   /// Accessor of unit quaternion.
@@ -530,7 +555,13 @@ class SO3 : public SO3Base<SO3<Scalar_, Options>> {
     static_assert(
         std::is_same<typename Eigen::QuaternionBase<D>::Scalar, Scalar>::value,
         "Input must be of same scalar type");
-    Base::normalize();
+
+    try{
+      Base::normalize();
+    }catch(const std::exception& e){
+      throw std::runtime_error("SO3 constructor from quaternion runtime error");
+    }
+    
   }
 
   /// Accessor of unit quaternion.
