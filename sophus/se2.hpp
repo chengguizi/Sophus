@@ -199,7 +199,13 @@ class SE2Base {
   ///
   /// It re-normalizes the SO2 element.
   ///
-  SOPHUS_FUNC void normalize() { so2().normalize(); }
+  SOPHUS_FUNC void normalize() { 
+    try{
+      so2().normalize();
+    }catch(const std::exception& e){
+      throw std::runtime_error("SE2 normalise runtime error");
+    }
+  }
 
   /// Returns 3x3 matrix representation of the instance.
   ///

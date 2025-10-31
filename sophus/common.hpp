@@ -10,6 +10,8 @@
 #include <random>
 #include <type_traits>
 
+#include <stdexcept>
+
 #include <Eigen/Core>
 
 #ifdef __GNUC__
@@ -120,7 +122,7 @@ void ensureFailed(char const* function, char const* file, int line,
   do {                                                    \
     SOPHUS_DETAILS_FMT_LOG("SOPHUS_ENSURE failed:");      \
     SOPHUS_DETAILS_FMT_PRINT(description, ##__VA_ARGS__); \
-    std::abort();                                         \
+    throw std::runtime_error("Sophus default Ensure");                                           \
   } while (false)
 
 #endif  // 2. default mode
